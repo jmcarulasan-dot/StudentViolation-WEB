@@ -7,13 +7,10 @@
 
 <PageTitle>SAO Dashboard</PageTitle>
 
-<MudLayout Class="sao-app @(_isDarkMode ? "" : "light")">
+<MudLayout Class="@($"sao-app {(_isDarkMode ? "" : "light")}")">
     <aside class="sao-sidebar @(_sidebarOpen ? "expanded" : "collapsed")" @ondblclick="ToggleSidebar">
 
     <div class="brand-lockup">
-        @* ACLC LOGO PLACEHOLDER: to use your own image, put the file in wwwroot/images/aclc-logo.png
-           and replace the <div class="rail-logo">...</div> line with:
-           <div class="rail-logo"><img src="images/aclc-logo.png" alt="ACLC" /></div> *@
          <div class="rail-logo"><img src="image/aclc_logo.png" alt="ACLC" /></div> 
         <div class="brand-text"><strong>Violation System</strong><span>ACLC MANDAUE OF COLLEGE</span></div>
     </div>
@@ -291,9 +288,9 @@
     }
 
     .sao-app.light, .dialog-backdrop.light {
-        --mud-palette-primary:#1976d2; --mud-palette-primary-rgb:25,118,210; --mud-palette-primary-text:#ffffff;
-        --mud-palette-primary-darken:#1565c0; --mud-palette-primary-lighten:#42a5f5; --mud-palette-primary-hover:rgba(25,118,210,.12);
-        --mud-palette-success:#2e7d32; --mud-palette-success-rgb:46,125,50; --mud-palette-success-text:#ffffff;
+        --mud-palette-primary:#0d9488; --mud-palette-primary-rgb:13,148,136; --mud-palette-primary-text:#ffffff;
+        --mud-palette-primary-darken:#0f766e; --mud-palette-primary-lighten:#14b8a6; --mud-palette-primary-hover:rgba(13,148,136,.12);
+        --mud-palette-success:#0d9488; --mud-palette-success-rgb:13,148,136; --mud-palette-success-text:#ffffff;
         --mud-palette-warning:#f9a825; --mud-palette-warning-rgb:249,168,37; --mud-palette-warning-text:#2a1c05;
         --mud-palette-error:#d32f2f; --mud-palette-error-rgb:211,47,47; --mud-palette-error-text:#ffffff;
         --mud-palette-text-primary:#212529; --mud-palette-text-secondary:#5d6072; --mud-palette-text-disabled:#9aa0a6;
@@ -313,10 +310,10 @@
         --shadow:0 24px 70px rgba(0,0,0,.55); --backdrop:rgba(8,9,13,.68);
     }
     .sao-app.light { background:#f4f9fd; color:#1b2138;
-        --sbg:#ffffff; --sborder:#e6e9f0; --stext:#1b2138; --snav:#5d6072; --snav-active:#1976d2;
-        --sfoot:#eef1f5; --sfoot-text:#7d8194; --savatar:#1976d2; --savatar-text:#ffffff;
+        --sbg:#ffffff; --sborder:#e6e9f0; --stext:#1b2138; --snav:#5d6072; --snav-active:#0d9488;
+        --sfoot:#eef1f5; --sfoot-text:#7d8194; --savatar:#0d9488; --savatar-text:#ffffff;
         --tbar:#ffffff; --tbar-border:#e6e9f0; --tbar-text:#5d6072; --tbar-strong:#1b2138;
-        --dot:#1976d2; --panel:#ffffff; --panel-border:#e6e9f0; --panel-strong:#1b2138;
+        --dot:#0d9488; --panel:#ffffff; --panel-border:#e6e9f0; --panel-strong:#1b2138;
         --page:#f4f9fd; --page-text:#1b2138; --page-sub:#5d6072; --page-eyebrow:#7d8194;
         --panel-heading:#5d6072; --bar-track:#e0e0e0; --empty:#9aa0a6; --row-hover:#f2f5fa;
         --cell-sub:#7d8194; --cell:#3d4052; --dialog:#ffffff; --dialog-border:#d1d5db;
@@ -387,7 +384,7 @@
     .metric-card { display:flex; align-items:center; gap:13px; padding:16px 18px; min-height:88px; border:1px solid var(--panel-border); border-radius:14px; background:var(--panel); }
     .metric-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:10px; }
     .metric-icon .mud-icon-root { font-size:21px; }
-    .metric-icon.blue,.dialog-icon.blue { background:rgba(41,168,224,.14); color:#3bb4ec; }
+    .metric-icon.blue,.dialog-icon.blue { background:rgba(13,148,136,.14); color:#0d9488; }
     .metric-icon.amber,.dialog-icon.amber { background:rgba(240,179,90,.14); color:#f0b35a; }
     .metric-icon.green,.dialog-icon.green { background:rgba(168,230,217,.14); color:#a8e6d9; }
     .metric-icon.red,.dialog-icon.red { background:rgba(242,120,138,.14); color:#f2788a; }
@@ -1009,13 +1006,13 @@
         _isDarkMode = !_isDarkMode;
     }
 
-    private string ThemeIcon => _isDarkMode ? Icons.Material.Filled.Nightlight : Icons.Material.Filled.Sunny;
+    private string ThemeIcon => _isDarkMode ? Icons.Material.Filled.Nightlight : Icons.Material.Filled.WbSunny;
 
     private string ThemeTitle => _isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode";
 
     private async Task NavClick(int idx)
     {
-        _sidebarOpen = true;   // clicking an icon expands the sidebar. Delete this line if you only want the arrow button to expand it.
+        _sidebarOpen = true;   
         await SwitchTab(idx);
     }
     
