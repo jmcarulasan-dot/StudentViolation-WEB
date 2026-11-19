@@ -8,7 +8,8 @@
 <div class="auth-page login-page">
 
     @* ── Left: brand + form ── *@
-<div class="auth-form-side">        <div class="auth-brand">
+    <div class="auth-form-side">
+        <div class="auth-brand">
             <img class="auth-logo" src="Image/aclc_logo.png" alt="ACLC College of Mandaue logo" />
             <MudText Typo="Typo.h3" Style="color:#f2f4f8; font-weight:700; letter-spacing:0.2px; margin:0 0 8px;">Student Violation System</MudText>
             <MudText Typo="Typo.body2" Style="color:#8e93a3; margin:0;">ACLC College of Mandaue</MudText>
@@ -180,7 +181,7 @@
 <style>
     .auth-page { box-sizing:border-box; min-height:100vh; font-family:'Segoe UI',system-ui,sans-serif; color:#1f2937; }
     .auth-page *, .auth-page *::before, .auth-page *::after { box-sizing:border-box; }
-    .login-page { display:grid; grid-template-columns:minmax(430px, .88fr) minmax(0, 1.12fr); background:#f3f6fa; }
+    .login-page { display:grid; grid-template-columns:minmax(500px, .92fr) minmax(0, 1.08fr); background:#f3f6fa; }
     .auth-form-side { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:38px clamp(24px,4vw,64px); overflow-y:auto; background:#f8fafc; }
     .auth-brand { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:0 !important; }
     .auth-logo { width:76px; height:76px; object-fit:contain; margin-bottom:12px; }
@@ -199,7 +200,7 @@
     .auth-card .mud-checkbox { color:#155e75 !important; }
     .auth-card p { color:#64748b !important; }
     .auth-card .mud-link { color:#0e7490 !important; }
-    .auth-hero { min-height:100vh; position:relative; display:flex; align-items:center; padding:clamp(36px,6vw,88px); overflow:hidden; background-image:linear-gradient(115deg,rgba(12,32,48,.72),rgba(12,32,48,.30)),url('/Image/background1.jpg') !important; background-size:cover !important; background-position:center !important; }
+    .auth-hero { min-height:100vh; position:relative; display:flex; align-items:center; padding:clamp(36px,6vw,88px); overflow:hidden; background-image:linear-gradient(115deg,rgba(12,32,48,.68),rgba(12,32,48,.22)),url('/Image/aclc-campus-splash.jpg') !important; background-size:cover !important; background-position:center !important; }
     .hero-content { width:min(100%,560px); margin:0 auto; }
     .hero-pill { position:static !important; width:max-content; margin-bottom:52px; color:white !important; background:rgba(15,35,51,.62) !important; border:1px solid rgba(255,255,255,.34) !important; }
     .login-hero .mud-typography { color:white !important; text-shadow:0 2px 16px rgba(0,0,0,.28); }
@@ -209,7 +210,7 @@
     .hero-feature div div { color:#526579 !important; }
     .hero-feature > div:first-child { background:#e2f3ef !important; color:#0e7490 !important; }
     .auth-card .auth-subtitle { color:#64748b !important; }
-    @@media(max-width:900px) { .login-page { grid-template-columns:1fr; } .auth-form-side { min-height:auto; padding:28px 18px; } .auth-hero { display:none; } }
+    @@media(max-width:1000px) { .login-page { grid-template-columns:1fr; } .auth-form-side { min-height:100vh; padding:28px 18px; } .auth-hero { display:none; } }
     @@media(max-width:480px) { .auth-brand h3 { font-size:1.55rem; } .auth-card { padding:26px 20px; } }
 </style>
 
