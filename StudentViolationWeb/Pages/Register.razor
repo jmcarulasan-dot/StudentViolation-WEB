@@ -5,16 +5,16 @@
 @inject ISnackbar Snackbar
 @inject AuthService AuthService
 
-<div style="display:flex; height:100vh; width:100%; font-family:'Segoe UI',system-ui,sans-serif;
-            background:linear-gradient(135deg, #0e1017 0%, #151821 100%); color:#f2f4f8;">
+<div class="auth-page register-page">
 
     @* ── Left: form ── *@
-    <div style="flex:1; overflow-y:auto; padding:60px 32px; position: center;">
-        <div style="width:100%; max-width:720px;
-                    background:rgba(21,24,33,0.7);
-                    border:1px solid rgba(255,255,255,0.09);
-                    border-radius:20px; padding:48px 40px;
-                    box-shadow:0 8px 32px rgba(0,0,0,0.45);">
+    <div class="register-form-side">
+        <div class="register-card">
+
+            <div class="register-brand">
+                <img class="auth-logo" src="Image/aclc_logo.png" alt="ACLC College of Mandaue logo" />
+                <div><strong>ACLC College of Mandaue</strong><span>Student Violation System</span></div>
+            </div>
 
             <MudText Typo="Typo.h4" Style="color:#f2f4f8; font-weight:700; margin-bottom:8px;">
                 Create account
@@ -98,39 +98,6 @@
                                       FullWidth="true"
                                       Style="--mud-paper-filled-bg:#1b1e29; color:#f2f4f8;" />
                     </div>
-=======
-                    <MudTextField T="string" Label="First Name"
-                                  @bind-Value="_model.FirstName"
-                                  Required="true" RequiredError="Required"
-                                  Variant="Variant.Outlined"
-                                  InputStyle="color:white;" Style="color:#FAFAFA;" />
-                    <MudTextField T="string" Label="Last Name"
-                                  @bind-Value="_model.LastName"
-                                  Required="true" RequiredError="Required"
-                                  Variant="Variant.Outlined"
-                                  InputStyle="color:white;" Style="color:#FAFAFA;" />
-
-                    @* _model.DateOfBirth is DateTime? — MudDatePicker @bind-Date expects DateTime?
-                       This is the only correct binding. No string, no conversion here. *@
-                    <MudDatePicker Label="Date of Birth"
-                                   @bind-Date="_model.DateOfBirth"
-                                   Variant="Variant.Outlined"
-                                   InputStyle="color:white;" />
-                    @if (_model.DateOfBirth is DateTime dateOfBirth)
-                    {
-                        <MudText Typo="Typo.caption" Style="grid-column:1 / -1; color:rgba(255,255,255,.78); margin-top:-12px;">
-                            Age today: @CalculateAge(dateOfBirth). This is calculated from your date of birth; it is not assigned from your year level.
-                        </MudText>
-                    }
-
-                    <MudSelect T="string" Label="Gender"
-                               @bind-Value="_model.Gender"
-                               Variant="Variant.Outlined"
-                               Style="color:#FAFAFA;" InputStyle="color:white;">
-                        <MudSelectItem Value="@("male")">Male</MudSelectItem>
-                        <MudSelectItem Value="@("female")">Female</MudSelectItem>
-                    </MudSelect>
->>>>>>> bab02b890becba6e7d62ede8fd1343059dc6cb01
                 </div>
 
                 @* _model.DateOfBirth is DateTime? — MudDatePicker @bind-Date expects DateTime? *@
@@ -140,6 +107,12 @@
                                    Placeholder="Select date"
                                    Variant="Variant.Outlined" Margin="Margin.Dense"
                                    Style="--mud-paper-filled-bg:#1b1e29; color:#f2f4f8;" />
+                    @if (_model.DateOfBirth is DateTime dateOfBirth)
+                    {
+                        <MudText Typo="Typo.caption" Class="age-note">
+                            Age today: @CalculateAge(dateOfBirth). This is calculated from your date of birth.
+                        </MudText>
+                    }
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
@@ -260,12 +233,10 @@
     </div>
 
     @* ── Right: picture panel ── *@
-    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:56px; overflow:hidden;
-                background:linear-gradient(180deg,rgba(14,16,23,0.55) 0%,rgba(14,16,23,0.82) 100%),
-                           radial-gradient(circle at 70% 20%,#1d3b3a 0%,#0e1017 65%);
-                border-left:1px solid rgba(255,255,255,0.09);">
+    <div class="auth-hero register-hero">
+        <div class="hero-content">
 
-        <div style="position:absolute; top:48px; left:56px; display:inline-flex; align-items:center; gap:8px;
+        <div class="hero-pill" style="position:absolute; top:48px; left:56px; display:inline-flex; align-items:center; gap:8px;
                     padding:8px 16px; border-radius:999px; font-size:0.85rem; color:#f2f4f8;
                     background:rgba(21,24,33,0.7); border:1px solid rgba(255,255,255,0.18); backdrop-filter:blur(8px);">
             <MudIcon Icon="@Icons.Material.Filled.Bolt" Style="color:#a6e8d8; font-size:1.1rem;" />
@@ -275,25 +246,25 @@
         <MudText Typo="Typo.h3"
                  Style="color:#f2f4f8; font-weight:700; line-height:1.12; margin:0 0 18px;">
             One request,
-            <span style="color:#a6e8d8; display:block;">reviewed by Admissions.</span>
+            <span style="color:#a6e8d8; display:block;">reviewed by the SAO.</span>
         </MudText>
         <MudText Typo="Typo.body1"
                  Style="color:rgba(242,244,248,0.82); line-height:1.6; margin:0 0 32px; max-width:460px;">
             Fill in your details once. You can sign in as soon as your account is approved.
         </MudText>
 
-        <div style="display:flex; align-items:center; gap:16px; max-width:440px; padding:16px 18px; margin-bottom:14px;
+        <div class="hero-feature" style="display:flex; align-items:center; gap:16px; max-width:440px; padding:16px 18px; margin-bottom:14px;
                     border-radius:14px; background:rgba(21,24,33,0.62); border:1px solid rgba(255,255,255,0.09); backdrop-filter:blur(10px);">
             <div style="width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
                         background:rgba(166,232,216,0.14); color:#a6e8d8; flex-shrink:0;">
                 <MudIcon Icon="@Icons.Material.Filled.HowToReg" />
             </div>
             <div>
-                <b style="color:#f2f4f8;">Admission approval</b>
+                <b style="color:#f2f4f8;">SAO review</b>
                 <div style="color:#8e93a3; font-size:0.85rem;">Every student account is verified</div>
             </div>
         </div>
-        <div style="display:flex; align-items:center; gap:16px; max-width:440px; padding:16px 18px; margin-bottom:14px;
+        <div class="hero-feature" style="display:flex; align-items:center; gap:16px; max-width:440px; padding:16px 18px; margin-bottom:14px;
                     border-radius:14px; background:rgba(21,24,33,0.62); border:1px solid rgba(255,255,255,0.09); backdrop-filter:blur(10px);">
             <div style="width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
                         background:rgba(166,232,216,0.14); color:#a6e8d8; flex-shrink:0;">
@@ -304,8 +275,42 @@
                 <div style="color:#8e93a3; font-size:0.85rem;">Sign-in protected by an authenticator code</div>
             </div>
         </div>
+        </div>
     </div>
 </div>
+
+<style>
+    .register-page { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(390px,.9fr); background:#f3f6fa; }
+    .register-form-side { min-height:100vh; overflow-y:auto; padding:32px clamp(18px,4vw,64px); background:#f8fafc; }
+    .register-card { width:min(100%,820px); margin:0 auto; padding:34px clamp(22px,3.2vw,46px); background:#fff !important; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 18px 50px rgba(25,50,80,.10); }
+    .register-brand { display:flex; align-items:center; gap:14px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid #e2e8f0; }
+    .register-brand .auth-logo { width:58px; height:58px; margin:0; }
+    .register-brand strong { display:block; color:#17324a; font-size:1.05rem; }
+    .register-brand span { display:block; color:#64748b; font-size:.88rem; margin-top:3px; }
+    .register-card > .mud-typography { color:#172b4d !important; }
+    .register-card > .mud-typography:nth-of-type(2) { color:#64748b !important; }
+    .register-card .mud-typography { color:#334155 !important; }
+    .register-card .mud-typography.mud-typography-overline { color:#0e7490 !important; font-weight:700; }
+    .register-card label, .register-card .mud-input-label { color:#334155 !important; }
+    .register-card .mud-input, .register-card .mud-input-control, .register-card .mud-input-outlined { color:#172b4d !important; background:#fff !important; }
+    .register-card input, .register-card .mud-input-slot, .register-card .mud-select-input { color:#172b4d !important; }
+    .register-card .mud-input-outlined-border { border-color:#cbd5e1 !important; }
+    .register-card .mud-input-adornment, .register-card .mud-icon-root { color:#64748b !important; }
+    .register-card hr { border-color:#e2e8f0 !important; }
+    .register-card .mud-button-root { background:#155e75 !important; color:white !important; box-shadow:0 6px 16px rgba(21,94,117,.18) !important; }
+    .register-card p { color:#64748b !important; }
+    .register-card .mud-link { color:#0e7490 !important; }
+    .register-hero { background-image:linear-gradient(115deg,rgba(12,32,48,.76),rgba(12,32,48,.38)),url('/Image/background1.jpg') !important; }
+    .register-hero .mud-typography { color:white !important; text-shadow:0 2px 16px rgba(0,0,0,.25); }
+    .register-hero h3 span { color:#b8eee2 !important; }
+    .register-hero .hero-feature { background:rgba(255,255,255,.94) !important; border:1px solid rgba(255,255,255,.8) !important; box-shadow:0 8px 24px rgba(0,0,0,.13); }
+    .register-hero .hero-feature b { color:#17324a !important; }
+    .register-hero .hero-feature div div { color:#526579 !important; }
+    .register-hero .hero-feature > div:first-child { background:#e2f3ef !important; color:#0e7490 !important; }
+    .register-card .age-note { margin-top:6px; color:#64748b !important; }
+    @@media(max-width:980px) { .register-page { grid-template-columns:1fr; } .register-form-side { min-height:auto; } .register-hero { display:none; } }
+    @@media(max-width:600px) { .register-card { padding:25px 18px; } .register-card .mud-form > div[style*="grid-template-columns:1fr 1fr 1fr"] { grid-template-columns:1fr !important; } }
+</style>
 
 @code {
     private MudForm _form = default!;
@@ -362,7 +367,7 @@
             var result = await AuthService.RegisterAsync(_model);
             if (result?.Status == 200)
             {
-                Snackbar.Add("Request submitted. You can sign in after Admissions approves it.", Severity.Success);
+                Snackbar.Add("Request submitted. You can sign in after the SAO approves it.", Severity.Success);
                 Nav.NavigateTo("/login");
             }
             else
