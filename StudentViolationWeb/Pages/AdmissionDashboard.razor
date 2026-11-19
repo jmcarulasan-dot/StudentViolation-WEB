@@ -1,4 +1,4 @@
-@page "/admission/dashboard"
+@page "/sao/students"
 @using MudBlazor
 @using System.Text.RegularExpressions
 @using StudentViolationWeb.Data
@@ -9,7 +9,7 @@
 @inject AuthService AuthService
 @inject ISnackbar Snackbar
 
-<PageTitle>Admissions | Student Violation System</PageTitle>
+<PageTitle>Student Services | Student Violation System</PageTitle>
 <MudThemeProvider />
 
 <div class="admissions-app">
@@ -18,8 +18,8 @@
             <div class="brand-symbol">S</div>
             <div><strong>SVS</strong><span>STUDENT VIOLATION SYSTEM</span></div>
         </div>
-        <div class="workspace-label">ADMISSIONS</div>
-        <nav class="admissions-nav" aria-label="Admissions navigation">
+        <div class="workspace-label">SAO STUDENT SERVICES</div>
+        <nav class="admissions-nav" aria-label="SAO student services navigation">
             <button class="@(_section == "overview" ? "active" : "")" @onclick='() => SelectSection("overview")'><MudIcon Icon="@Icons.Material.Filled.Dashboard" /><span>Overview</span></button>
             <button class="@(_section == "requests" ? "active" : "")" @onclick='() => SelectSection("requests")'><MudIcon Icon="@Icons.Material.Filled.PersonAddAlt1" /><span>Registration queue</span>@if (PendingCount > 0) { <em>@PendingCount</em> }</button>
             <button class="@(_section == "enrollments" ? "active" : "")" @onclick='() => SelectSection("enrollments")'><MudIcon Icon="@Icons.Material.Filled.Groups" /><span>Enrollments</span></button>
@@ -36,11 +36,12 @@
     <main class="admissions-main">
         <header class="topbar">
             <div class="topbar-title">
-                <span>STUDENT SERVICES <MudIcon Icon="@Icons.Material.Filled.ChevronRight" /> ADMISSIONS</span>
+                <span>STUDENT AFFAIRS <MudIcon Icon="@Icons.Material.Filled.ChevronRight" /> STUDENT SERVICES</span>
                 <strong>@SectionTitle</strong>
             </div>
             <div class="topbar-actions">
-                <span class="secure-label"><MudIcon Icon="@Icons.Material.Filled.VerifiedUser" /> Admissions workspace</span>
+                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="GoToSaoDashboard">SAO dashboard</MudButton>
+                <span class="secure-label"><MudIcon Icon="@Icons.Material.Filled.VerifiedUser" /> SAO workspace</span>
                 <MudIconButton Icon="@Icons.Material.Filled.Refresh" title="Refresh data" OnClick="RefreshCurrent" />
                 <MudIconButton Icon="@Icons.Material.Filled.Logout" title="Sign out" OnClick="Logout" Class="mobile-logout" />
             </div>
@@ -49,7 +50,7 @@
         <div class="page-content">
             <div class="page-intro">
                 <div>
-                    <div class="eyebrow">ADMISSIONS WORKSPACE</div>
+                    <div class="eyebrow">SAO STUDENT SERVICES</div>
                     <h1>@SectionTitle</h1>
                     <p>@SectionSubtitle</p>
                 </div>
@@ -121,7 +122,7 @@
                         }
                     </section>
                     <section class="panel action-panel">
-                        <div class="panel-heading"><div><h2>Admissions tasks</h2><p>Shortcuts to common student record work.</p></div></div>
+                        <div class="panel-heading"><div><h2>Student services tasks</h2><p>Registration, enrollment, and clearance tools for the SAO.</p></div></div>
                         <button class="task-link" @onclick='() => SelectSection("requests")'><span class="task-icon purple"><MudIcon Icon="@Icons.Material.Filled.PersonAddAlt1" /></span><span><strong>Review registrations</strong><small>Approve or reject account requests</small></span><MudIcon Icon="@Icons.Material.Filled.ChevronRight" /></button>
                         <button class="task-link" @onclick='() => SelectSection("enrollments")'><span class="task-icon blue"><MudIcon Icon="@Icons.Material.Filled.Groups" /></span><span><strong>Manage enrollments</strong><small>Create and find student records</small></span><MudIcon Icon="@Icons.Material.Filled.ChevronRight" /></button>
                         <button class="task-link" @onclick='() => SelectSection("clearance")'><span class="task-icon green"><MudIcon Icon="@Icons.Material.Filled.FactCheck" /></span><span><strong>Check clearance</strong><small>Review eligibility and record a signature</small></span><MudIcon Icon="@Icons.Material.Filled.ChevronRight" /></button>
@@ -430,12 +431,12 @@
     private static readonly List<string> YearOptions = new() { "1", "2", "3", "4" };
 
     private int PendingCount => _requests?.Count(x => x.RequestStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase)) ?? 0;
-    private string SectionTitle => _section switch { "requests" => "Registration requests", "enrollments" => "Enrollment records", "clearance" => "Student clearance", _ => "Admissions overview" };
-    private string SectionSubtitle => _section switch { "requests" => "Review student account requests and verify registrations.", "enrollments" => "Maintain student enrollment records.", "clearance" => "Check a student’s eligibility and record clearance.", _ => "Manage student registration, enrollment, and clearance in one place." };
+    private string SectionTitle => _section switch { "requests" => "Registration requests", "enrollments" => "Enrollment records", "clearance" => "Student clearance", _ => "Student services overview" };
+    private string SectionSubtitle => _section switch { "requests" => "Review student account requests and approve or reject them.", "enrollments" => "Maintain student enrollment records.", "clearance" => "Check a student’s eligibility and record clearance.", _ => "Manage student registration, enrollment, and clearance in the SAO workspace." };
 
-    private string _accountName = "Admissions";
-    private string _accountRole = "Student records";
-    private string _accountInitials = "AD";
+    private string _accountName = "SAO Office";
+    private string _accountRole = "Student Affairs Office";
+    private string _accountInitials = "SA";
 
     protected override async Task OnInitializedAsync()
     {
@@ -446,7 +447,12 @@
             _accountName = username;
             _accountInitials = string.Concat(username.Trim().Take(2)).ToUpperInvariant();
         }
-        _accountRole = role?.ToUpperInvariant() == "ADMISSION" ? "Admissions" : "Account";
+        if (!string.Equals(role, "SAO", StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/login", replace: true);
+            return;
+        }
+        _accountRole = "Student Affairs Office";
         await LoadAll();
     }
 
@@ -598,4 +604,6 @@
         await AuthService.LogoutAsync();
         Nav.NavigateTo("/login");
     }
+
+    private void GoToSaoDashboard() => Nav.NavigateTo("/sao/dashboard");
 }
