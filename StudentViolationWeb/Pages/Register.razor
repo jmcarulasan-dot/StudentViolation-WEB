@@ -209,7 +209,7 @@
 
             </MudForm>
 
-            <MudButton Variant="Variant.Filled" FullWidth="true" Size="Size.Large"
+            <MudButton Class="register-submit" Variant="Variant.Filled" FullWidth="true" Size="Size.Large"
                        OnClick="HandleRegister"
                        Disabled="@(!_isValid || _isLoading || string.IsNullOrEmpty(_model.Role))"
                        Style="background:linear-gradient(90deg,#a6e8d8,#7fd6c2); color:#0e1017; font-weight:700; font-size:0.98rem; border-radius:10px; padding:13px 16px; text-transform:none; margin-top:8px; box-shadow:0 8px 24px rgba(166,232,216,0.22);">
@@ -280,7 +280,7 @@
 </div>
 
 <style>
-    .register-page { display:grid; grid-template-columns:minmax(620px,1.1fr) minmax(0,.9fr); align-items:stretch; background:#f3f6fa; }
+    .register-page { display:grid; grid-template-columns:minmax(0,1fr) minmax(360px,.8fr); align-items:stretch; background:#f3f6fa; }
     .register-form-side { min-height:100vh; overflow:visible; padding:32px clamp(18px,4vw,64px); background:#f8fafc; }
     .register-card { width:min(100%,820px); margin:0 auto; padding:34px clamp(22px,3.2vw,46px); background:#fff !important; border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 18px 50px rgba(25,50,80,.10); }
     .register-brand { display:flex; align-items:center; gap:14px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid #e2e8f0; }
@@ -295,12 +295,12 @@
     .register-card .mud-input, .register-card .mud-input-control, .register-card .mud-input-outlined { color:#172b4d !important; background:#fff !important; }
     .register-card input, .register-card .mud-input-slot, .register-card .mud-select-input { color:#172b4d !important; }
     .register-card .mud-input-outlined-border { border-color:#cbd5e1 !important; }
-    .register-card .mud-input-adornment, .register-card .mud-icon-root { color:#64748b !important; }
+    .register-card .mud-input-adornment .mud-icon-root { color:#64748b !important; background:transparent !important; box-shadow:none !important; }
     .register-card hr { border-color:#e2e8f0 !important; }
-    .register-card .mud-button-root { background:#155e75 !important; color:white !important; box-shadow:0 6px 16px rgba(21,94,117,.18) !important; }
+    .register-card .register-submit { background:#155e75 !important; color:white !important; box-shadow:0 6px 16px rgba(21,94,117,.18) !important; }
     .register-card p { color:#64748b !important; }
     .register-card .mud-link { color:#0e7490 !important; }
-    .register-hero { background-image:linear-gradient(115deg,rgba(12,32,48,.68),rgba(12,32,48,.22)),url('/Image/aclc-campus-splash.jpg') !important; }
+    .register-hero { background-image:linear-gradient(115deg,rgba(12,32,48,.78),rgba(12,32,48,.52)),url('/Image/aclc-campus-splash.jpg') !important; }
     .register-hero .mud-typography { color:white !important; text-shadow:0 2px 16px rgba(0,0,0,.25); }
     .register-hero h3 span { color:#b8eee2 !important; }
     .register-hero .hero-feature { background:rgba(255,255,255,.94) !important; border:1px solid rgba(255,255,255,.8) !important; box-shadow:0 8px 24px rgba(0,0,0,.13); }
@@ -308,7 +308,7 @@
     .register-hero .hero-feature div div { color:#526579 !important; }
     .register-hero .hero-feature > div:first-child { background:#e2f3ef !important; color:#0e7490 !important; }
     .register-card .age-note { margin-top:6px; color:#64748b !important; }
-    @@media(max-width:1100px) { .register-page { grid-template-columns:1fr; } .register-form-side { min-height:auto; } .register-hero { display:none; } }
+    @@media(max-width:900px) { .register-page { grid-template-columns:1fr; } .register-form-side { min-height:auto; } .register-hero { display:none; } .register-form-side { padding:22px 14px; } }
     @@media(max-width:600px) { .register-card { padding:25px 18px; } .register-card .mud-form > div[style*="grid-template-columns:1fr 1fr 1fr"] { grid-template-columns:1fr !important; } }
 </style>
 
