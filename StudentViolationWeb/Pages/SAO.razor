@@ -24,6 +24,7 @@
         <button class="nav-item @Act(4)" title="Dismissals" @onclick="() => NavClick(4)"><MudIcon Icon="@Icons.Material.Filled.PersonRemove" /><span>Dismissals</span></button>
         <button class="nav-item @Act(5)" title="Student cases" @onclick="() => NavClick(5)"><MudIcon Icon="@Icons.Material.Filled.ManageSearch" /><span>Student cases</span></button>
         <button class="nav-item @Act(6)" title="Audit history" @onclick="() => NavClick(6)"><MudIcon Icon="@Icons.Material.Filled.History" /><span>Audit history</span></button>
+        <button class="nav-item" title="Registration, enrollment, and clearance" @onclick="OpenStudentServices"><MudIcon Icon="@Icons.Material.Filled.AssignmentInd" /><span>Student services</span></button>
     </nav>
 
     <div class="sidebar-foot">
@@ -614,7 +615,6 @@
         _accountRole = role?.ToUpperInvariant() switch
         {
             "SAO" => "Student Affairs Office",
-            "ADMISSION" => "Admissions",
             "GUARD" => "Guard",
             "STUDENT" => "Student",
             _ => "Administrator"
@@ -1015,6 +1015,8 @@
         _sidebarOpen = true;   
         await SwitchTab(idx);
     }
+
+    private void OpenStudentServices() => Nav.NavigateTo("/sao/students");
     
 
     // ── Badge helpers ────────────────────────────────────────────────────────
