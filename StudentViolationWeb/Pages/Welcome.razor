@@ -1,6 +1,4 @@
 ﻿@page "/welcome"
-@page "/"
-@using Microsoft.AspNetCore.Components
 @inject NavigationManager Nav
 @inject AuthService AuthService
 @inject HttpClient Http
@@ -15,7 +13,6 @@
     <MudContainer MaxWidth="MaxWidth.False" Gutters="false"
                   Style="padding:48px clamp(24px, 5vw, 72px); margin:0;">
         <MudStack Spacing="5" Style="max-width:620px;">
-
 
             <MudText Typo="Typo.overline"
                      Style="color:#FFFFFF; letter-spacing:0.14em; font-weight:600; font-size:0.72rem;">
@@ -59,46 +56,9 @@
 
         </MudStack>
     </MudContainer>
-<main class="welcome-page">
-    <div class="welcome-shade"></div>
-    <header class="welcome-brand">
-        <img src="/Image/aclc_logo.png" alt="ACLC College of Mandaue" />
-        <span>ACLC COLLEGE OF MANDAUE</span>
-    </header>
-    <section class="welcome-content">
-        <p class="welcome-kicker">ACLC COLLEGE OF MANDAUE · STUDENT SERVICES</p>
-        <h1>Student Violation<br /><span>System</span></h1>
-        <p class="welcome-copy">A secure space for students, guards, and the Student Affairs Office to manage student conduct, review cases, and support a fair campus community.</p>
-        <div class="welcome-actions">
-            <MudButton Href="/login" Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.ArrowForward" Class="welcome-primary">Continue to sign in</MudButton>
-            <MudButton Href="/register" Variant="Variant.Outlined" Class="welcome-secondary">Create student account</MudButton>
-        </div>
+</div>
 
 @code {
     private void GoToLogin() => Nav.NavigateTo("/login");
     private void GoToRegister() => Nav.NavigateTo("/register");
 }
-        <div class="welcome-note"><MudIcon Icon="@Icons.Material.Filled.VerifiedUser" /> Secure access · Student records · Fair review</div>
-    </section>
-    <footer class="welcome-footer">ACLC College of Mandaue <span>Student Violation System</span></footer>
-</main>
-<style>
-    .welcome-page{min-height:100vh;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:clamp(24px,5vw,72px);color:#fff;background:#14324b url('/Image/aclc-campus-splash.jpg') center 48%/cover no-repeat;font-family:'Segoe UI',system-ui,sans-serif}
-    .welcome-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,28,47,.88),rgba(8,28,47,.58) 52%,rgba(8,28,47,.14)),linear-gradient(0deg,rgba(8,28,47,.45),transparent 45%)}
-    .welcome-brand,.welcome-content,.welcome-footer{position:relative;z-index:1}
-    .welcome-brand{display:flex;align-items:center;gap:15px;font-size:.8rem;font-weight:800;letter-spacing:.15em}
-    .welcome-brand img{width:56px;height:56px;object-fit:contain;background:white;border-radius:14px;padding:5px}
-    .welcome-content{width:min(700px,100%);margin:auto 0;padding:70px 0}
-    .welcome-kicker{font-size:.78rem;letter-spacing:.18em;font-weight:700;color:#bce8dc}
-    .welcome-content h1{font-size:clamp(3rem,7vw,6.3rem);line-height:.98;letter-spacing:-.045em;margin:20px 0;color:white;font-weight:800}
-    .welcome-content h1 span{color:#a9e4d7}
-    .welcome-copy{max-width:600px;font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.75;color:rgba(255,255,255,.9)}
-    .welcome-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
-    .welcome-primary{background:#fff!important;color:#123c56!important;font-weight:700!important;padding:12px 24px!important;border-radius:10px!important}
-    .welcome-secondary{color:white!important;border-color:rgba(255,255,255,.75)!important;font-weight:700!important;padding:12px 24px!important;border-radius:10px!important}
-    .welcome-note{display:flex;align-items:center;gap:8px;margin-top:26px;color:rgba(255,255,255,.86);font-size:.88rem}
-    .welcome-note .mud-icon-root{color:#a9e4d7}
-    .welcome-footer{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.8);font-size:.8rem}
-    .welcome-footer span{color:rgba(255,255,255,.68)}
-    @@media(max-width:600px){.welcome-page{padding:24px}.welcome-content{padding:54px 0}.welcome-footer{flex-direction:column}.welcome-actions>*{width:100%}}
-</style>
