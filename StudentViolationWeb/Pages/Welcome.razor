@@ -1,8 +1,64 @@
+﻿@page "/welcome"
 @page "/"
 @using Microsoft.AspNetCore.Components
 @inject NavigationManager Nav
+@inject AuthService AuthService
+@inject HttpClient Http
+@inject ISnackbar Snackbar
 
 <PageTitle>Welcome | SVS</PageTitle>
+
+<div style="position:relative; min-height:100vh; width:100%; display:flex; align-items:center; overflow:hidden;
+            background-image: linear-gradient(90deg, rgba(10,25,65,0.82) 0%, rgba(10,25,65,0.50) 55%, rgba(10,25,65,0.15) 100%), url('/image/admin_pic.png');
+            background-size:cover; background-position:center;">
+
+    <MudContainer MaxWidth="MaxWidth.False" Gutters="false"
+                  Style="padding:48px clamp(24px, 5vw, 72px); margin:0;">
+        <MudStack Spacing="5" Style="max-width:620px;">
+
+
+            <MudText Typo="Typo.overline"
+                     Style="color:#FFFFFF; letter-spacing:0.14em; font-weight:600; font-size:0.72rem;">
+                ACLC COLLEGE OF MANDAUE - STUDENT SERVICES
+            </MudText>
+
+            <MudText Typo="Typo.h1"
+                     Style="color:#FFFFFF; font-weight:800; font-size:clamp(5rem, 9vw, 7rem); line-height:0.95; letter-spacing:-0.02em;">
+                Student<br />
+                Violation<br />
+                <span style="color:#9FE8CF;">System</span>
+            </MudText>
+
+            <MudText Typo="Typo.body1"
+                     Style="color:rgba(255,255,255,0.88); max-width:520px; line-height:1.6;">
+                A secure space for students, guards, and the Student Affairs Office to manage
+                student conduct, review cases, and support a fair campus community.
+            </MudText>
+
+            <MudStack Row="true" Spacing="3" Wrap="Wrap.Wrap">
+                <MudButton Variant="Variant.Filled"
+                           EndIcon="@Icons.Material.Filled.ArrowForward"
+                           OnClick="GoToLogin"
+                           Style="background:#FFFFFF; color:#0B1F1D; text-transform:none; font-weight:600; border-radius:10px; padding:10px 22px;">
+                    Continue to sign in
+                </MudButton>
+
+                <MudButton Variant="Variant.Outlined"
+                           OnClick="GoToRegister"
+                           Style="color:#FFFFFF; border-color:rgba(255,255,255,0.55); text-transform:none; font-weight:600; border-radius:10px; padding:10px 22px;">
+                    Create student account
+                </MudButton>
+            </MudStack>
+
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Filled.VerifiedUser" Size="Size.Small" Style="color:#9FE8CF;" />
+                <MudText Typo="Typo.caption" Style="color:rgba(255,255,255,0.85);">
+                    Secure access - Student records - Fair review
+                </MudText>
+            </MudStack>
+
+        </MudStack>
+    </MudContainer>
 <main class="welcome-page">
     <div class="welcome-shade"></div>
     <header class="welcome-brand">
@@ -17,6 +73,11 @@
             <MudButton Href="/login" Variant="Variant.Filled" EndIcon="@Icons.Material.Filled.ArrowForward" Class="welcome-primary">Continue to sign in</MudButton>
             <MudButton Href="/register" Variant="Variant.Outlined" Class="welcome-secondary">Create student account</MudButton>
         </div>
+
+@code {
+    private void GoToLogin() => Nav.NavigateTo("/login");
+    private void GoToRegister() => Nav.NavigateTo("/register");
+}
         <div class="welcome-note"><MudIcon Icon="@Icons.Material.Filled.VerifiedUser" /> Secure access · Student records · Fair review</div>
     </section>
     <footer class="welcome-footer">ACLC College of Mandaue <span>Student Violation System</span></footer>
