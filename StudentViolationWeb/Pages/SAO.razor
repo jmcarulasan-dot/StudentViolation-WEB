@@ -1,4 +1,5 @@
 @page "/sao/dashboard"
+@implements IAsyncDisposable
 @inject NavigationManager Nav
 @inject AuthService AuthService
 @inject SaoService SaoService
@@ -9,6 +10,9 @@
 
 <MudLayout Class="@($"sao-app {(_isDarkMode ? "" : "light")}")">
     <aside class="sao-sidebar @(_sidebarOpen ? "expanded" : "collapsed")" @ondblclick="ToggleSidebar">
+    <button type="button" class="collapse-btn" title="@(_sidebarOpen ? "Collapse navigation" : "Expand navigation")" aria-label="@(_sidebarOpen ? "Collapse navigation" : "Expand navigation")" @onclick="ToggleSidebar">
+        <MudIcon Icon="@(_sidebarOpen ? Icons.Material.Filled.ChevronLeft : Icons.Material.Filled.ChevronRight)" />
+    </button>
 
     <div class="brand-lockup">
          <div class="rail-logo"><img src="image/aclc_logo.png" alt="ACLC" /></div> 
@@ -28,9 +32,12 @@
     </nav>
 
     <div class="sidebar-foot">
-        <div class="user-avatar">@_accountInitials</div>
-        <div class="user-identity"><strong>@_accountName</strong><span>@_accountRole</span></div>
-        <MudIconButton Icon="@Icons.Material.Filled.Logout" title="Sign out" Class="sidebar-logout" OnClick="Logout" />
+        <button type="button" class="profile-trigger" title="Profile settings" @onclick="OpenProfileSettings">
+            <span class="user-avatar">@if (!string.IsNullOrWhiteSpace(_accountPhoto)) { <img src="@PhotoSource(_accountPhoto)" alt="Profile" /> } else { @_accountInitials }</span>
+            <span class="user-identity"><strong>@_accountName</strong><span>@_accountRole</span></span>
+            <MudIcon Icon="@Icons.Material.Filled.Settings" Class="settings-glyph" />
+        </button>
+        <button type="button" class="sidebar-signout" title="Sign out" @onclick="Logout"><MudIcon Icon="@Icons.Material.Filled.Logout" /><span>Sign out</span></button>
     </div>
 </aside>
 
@@ -122,7 +129,7 @@
                         }
                         </tbody></table></div>
                     }
-                    else { <div class="empty-state"><div class="empty-check"><MudIcon Icon="@Icons.Material.Filled.DoneAll" /></div><strong>You're all caught up</strong><span>There are no pending appeals right now.</span></div> }
+                    else { <div class="empty-state"><div class="empty-check"><MudIcon Icon="@Icons.Material.Filled.DoneAll" /></div><strong>No appeals waiting for review</strong><span>Student-submitted appeals will appear here.</span></div> }
                 </section>
             }
             else if (_activeTab == 3)
@@ -271,9 +278,25 @@
 {
     <div class="dialog-backdrop"><section class="action-dialog confirm-dialog"><div class="dialog-icon blue"><MudIcon Icon="@Icons.Material.Filled.Logout" /></div><h2>Sign out?</h2><p>Are you sure you want to sign out of the SAO workspace?</p><div class="dialog-actions"><MudButton Variant="Variant.Text" OnClick="CloseLogoutDialog">Stay</MudButton><MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmLogout">Sign out</MudButton></div></section></div>
 }
+@if (_showProfileDialog)
+{
+    <div class="dialog-backdrop @(_isDarkMode ? "dark" : "light")"><section class="action-dialog profile-dialog">
+        <div class="dialog-heading"><div class="dialog-icon blue"><MudIcon Icon="@Icons.Material.Filled.ManageAccounts" /></div><div><h2>Profile settings</h2><p>Update your SAO account details and photo.</p></div></div>
+        @if (!string.IsNullOrWhiteSpace(_profileError)) { <MudAlert Severity="Severity.Error" Dense="true">@_profileError</MudAlert> }
+        <div class="profile-photo-editor">
+            <div class="profile-photo-preview">@if (!string.IsNullOrWhiteSpace(_profilePhotoPreview)) { <img src="@_profilePhotoPreview" alt="Profile photo preview" /> } else { <span>@_accountInitials</span> }</div>
+            <div class="profile-photo-copy"><strong>Profile photo</strong><span>JPEG or PNG, up to 2 MB</span><label class="photo-picker">Choose photo<InputFile OnChange="OnProfilePhotoSelected" accept="image/jpeg,image/png" /></label></div>
+        </div>
+        <MudTextField Value="@_profile?.username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="true" />
+        <div class="profile-fields"><MudTextField @bind-Value="_profileRequest.FirstName" Label="First name" Variant="Variant.Outlined" Margin="Margin.Dense" /><MudTextField @bind-Value="_profileRequest.LastName" Label="Last name" Variant="Variant.Outlined" Margin="Margin.Dense" /></div>
+        <MudTextField @bind-Value="_profileRequest.Email" Label="Email address" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <div class="profile-fields"><MudTextField @bind-Value="_profileRequest.ContactNumber" Label="Contact number" Variant="Variant.Outlined" Margin="Margin.Dense" /><MudTextField @bind-Value="_profileRequest.Address" Label="Address" Variant="Variant.Outlined" Margin="Margin.Dense" /></div>
+        <div class="dialog-actions"><MudButton Variant="Variant.Text" OnClick="CloseProfileSettings">Cancel</MudButton><MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_isSavingProfile" OnClick="SaveProfileSettings">Save changes</MudButton></div>
+    </section></div>
+}
 
 <style>
-    html, body { background:#0f1015; }
+    html, body { background:#f4f7fb; }
 
     /* ---- Theme tokens (also re-colors MudBlazor buttons, inputs, chips, alerts inside the page) ---- */
     .sao-app, .dialog-backdrop {
@@ -322,7 +345,8 @@
     }
 
     /* ---- Sidebar (expands / collapses) ---- */
-    .sao-sidebar { position:fixed; z-index:30; top:12px; bottom:12px; left:12px; display:flex; flex-direction:column; background:var(--sbg); border:1px solid var(--sborder); border-radius:20px; color:var(--stext); padding:18px 12px 14px; transition:width .25s ease; user-select:none; }    .sao-sidebar.collapsed { width:72px; }
+    .sao-sidebar { position:fixed; z-index:30; top:12px; bottom:12px; left:12px; display:flex; flex-direction:column; background:linear-gradient(180deg,rgba(21,22,28,.92),rgba(21,22,28,.88)),url('/Image/aclc-campus-splash.jpg') 64% center/cover no-repeat; border:1px solid var(--sborder); border-radius:20px; color:var(--stext); padding:18px 12px 14px; transition:width .25s ease; user-select:none; }    .sao-sidebar.collapsed { width:72px; }
+    .sao-app.light .sao-sidebar { background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.90)),url('/Image/aclc-campus-splash.jpg') 64% center/cover no-repeat; }
     .sao-sidebar.expanded { width:236px; }
     .collapse-btn { position:absolute; top:28px; right:-12px; z-index:2; width:24px; height:24px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:var(--snav-active); color:var(--savatar-text); cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.45); }
     .collapse-btn .mud-icon-root { font-size:18px; }
@@ -339,13 +363,19 @@
     .nav-item .mud-icon-root { color:inherit; font-size:20px; flex:none; }
     .nav-item:hover { background:rgba(255,255,255,.06); color:var(--panel-strong); }
     .nav-item.active, .nav-item.active:hover { background:var(--snav-active); color:var(--savatar-text); }
-    .sidebar-foot { margin-top:auto; display:flex; align-items:center; gap:10px; padding:14px 0 4px; border-top:1px solid var(--sfoot); overflow:hidden; }
+    .sidebar-foot { margin-top:auto; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:14px 0 4px; border-top:1px solid var(--sfoot); overflow:hidden; }
     .user-avatar { width:34px; height:34px; flex:none; border-radius:50%; display:grid; place-items:center; color:var(--savatar-text); background:var(--savatar); font-size:.72rem; font-weight:800; }
+    .user-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+    .profile-trigger { display:flex; width:100%; min-width:0; align-items:center; gap:9px; padding:8px; border:0; border-radius:12px; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+    .profile-trigger:hover { background:rgba(127,143,168,.12); }
     .user-identity { flex:1; min-width:0; white-space:nowrap; }
     .user-identity strong,.user-identity span { display:block; }
     .user-identity strong { color:var(--panel-strong); font-size:.78rem; }
     .user-identity span { color:var(--sfoot-text); font-size:.68rem; margin-top:2px; }
-    .sidebar-logout { color:var(--snav); }
+    .settings-glyph { flex:none; color:var(--snav); font-size:19px; }
+    .sidebar-signout { display:flex; width:100%; align-items:center; gap:9px; padding:8px 12px; border:0; border-radius:10px; background:transparent; color:var(--snav); cursor:pointer; text-align:left; }
+    .sidebar-signout:hover { background:rgba(242,120,138,.12); color:#d94c61; }
+    .sidebar-signout span { font-size:.78rem; font-weight:650; }
 
     /* Collapsed look (desktop only) */
     @@media (min-width:801px) {
@@ -356,7 +386,11 @@
         .sao-sidebar.collapsed .user-identity { display:none; }
         .sao-sidebar.collapsed .side-nav { margin-top:18px; }
         .sao-sidebar.collapsed .nav-item { justify-content:center; gap:0; padding:10px 0; }
-        .sao-sidebar.collapsed .sidebar-foot { flex-direction:column; gap:6px; }
+        .sao-sidebar.collapsed .sidebar-foot { align-items:center; gap:6px; }
+        .sao-sidebar.collapsed .profile-trigger { justify-content:center; padding:5px 0; }
+        .sao-sidebar.collapsed .settings-glyph,
+        .sao-sidebar.collapsed .sidebar-signout span { display:none; }
+        .sao-sidebar.collapsed .sidebar-signout { justify-content:center; padding:6px 0; }
     }
 
     /* ---- Main area ---- */
@@ -364,7 +398,7 @@
     .sao-main.nav-expanded { margin-left:248px; }
 
     /* ---- Main area + top bar ---- */
-    .topbar { height:56px; display:flex; align-items:center; justify-content:space-between; margin:12px 16px 0; padding:0 22px; background:var(--tbar); border:1px solid var(--tbar-border); border-radius:14px; }    .breadcrumb .mud-icon-root { font-size:17px; }
+    .topbar { height:60px; display:flex; align-items:center; justify-content:space-between; margin:12px 16px 0; padding:0 22px; background:var(--tbar); border:1px solid var(--tbar-border); border-radius:14px; box-shadow:0 6px 20px rgba(15,23,42,.045); }    .breadcrumb .mud-icon-root { font-size:17px; }
     .breadcrumb strong { color:var(--tbar-strong); font-weight:700; }
     .breadcrumb span { color:var(--tbar-text); }
     .topbar-right { display:flex; align-items:center; gap:9px; color:var(--tbar-text); font-size:.78rem; }
@@ -372,8 +406,8 @@
     .theme-toggle:hover { transform:rotate(20deg); background:color-mix(in srgb, var(--dot) 14%, transparent); color:var(--dot); }
     .status-dot { width:8px; height:8px; border-radius:50%; background:var(--dot); box-shadow:0 0 0 3px color-mix(in srgb, var(--dot) 25%, transparent); }
     .mobile-logout { display:none; }
-    .page-content { max-width:none; padding:22px 16px 40px; }
-    .page-intro { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:20px; }
+    .page-content { width:min(100%,1480px); margin:0 auto; padding:24px clamp(16px,2vw,30px) 40px; }
+    .page-intro { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:20px; }
     .eyebrow { margin:0 0 5px; color:var(--page-eyebrow); font-size:.66rem; font-weight:800; letter-spacing:.15em; }
     .page-intro h1 { margin:0; color:var(--panel-strong); font-size:1.65rem; font-weight:760; letter-spacing:-.035em; }
     .intro-copy { color:var(--page-sub); margin:5px 0 0; font-size:.87rem; }
@@ -382,7 +416,13 @@
 
     /* ---- Metric cards ---- */
     .metric-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
-    .metric-card { display:flex; align-items:center; gap:13px; padding:16px 18px; min-height:88px; border:1px solid var(--panel-border); border-radius:14px; background:var(--panel); }
+    .metric-card { position:relative; display:flex; align-items:center; gap:13px; padding:16px 18px 16px 21px; min-height:88px; overflow:hidden; border:1px solid var(--panel-border); border-radius:14px; background:var(--panel); box-shadow:0 5px 18px rgba(15,23,42,.045); transition:transform .16s ease,box-shadow .16s ease; }
+    .metric-card::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--metric-accent); }
+    .metric-card:nth-child(1) { --metric-accent:#0d9488; }
+    .metric-card:nth-child(2) { --metric-accent:#d9962e; }
+    .metric-card:nth-child(3) { --metric-accent:#2b9a78; }
+    .metric-card:nth-child(4) { --metric-accent:#d9566d; }
+    .metric-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(15,23,42,.09); }
     .metric-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:10px; }
     .metric-icon .mud-icon-root { font-size:21px; }
     .metric-icon.blue,.dialog-icon.blue { background:rgba(13,148,136,.14); color:#0d9488; }
@@ -393,18 +433,18 @@
     .metric-card strong { display:block; color:var(--panel-strong); font-size:1.48rem; line-height:1.15; margin-top:4px; }
 
     /* ---- Panels ---- */
-    .overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .panel { min-width:0; background:var(--panel); border:1px solid var(--panel-border); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+    .overview-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); align-items:start; gap:16px; }
+    .panel { min-width:0; background:var(--panel); border:1px solid var(--panel-border); border-radius:16px; padding:20px 22px; margin-bottom:14px; box-shadow:0 7px 24px rgba(15,23,42,.045); }
     .panel-heading,.table-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:13px; }
     .panel-heading h2,.table-toolbar h2,.case-actions h2 { margin:0; color:var(--panel-strong); font-size:.96rem; font-weight:750; }
     .panel-heading p,.table-toolbar p,.case-actions p { color:var(--page-sub); font-size:.75rem; margin:3px 0 0; }
-    .panel-heading-icon { color:var(--panel-heading); font-size:20px; }
-    .bar-row { display:flex; align-items:center; gap:11px; margin:11px 0; }
+    .panel-heading-icon { display:grid; place-items:center; box-sizing:content-box; width:22px; height:22px; padding:9px; border-radius:11px; background:color-mix(in srgb,var(--snav-active) 12%,transparent); color:var(--snav-active); font-size:20px; }
+    .bar-row { display:flex; align-items:center; gap:11px; margin:13px 0; }
     .severity-pill { min-width:78px; text-align:center; }
-    .bar-track { flex:1; height:8px; border-radius:10px; background:var(--bar-track); overflow:hidden; }
-    .bar-fill { height:100%; border-radius:10px; }
+    .bar-track { flex:1; height:9px; border-radius:10px; background:var(--bar-track); overflow:hidden; }
+    .bar-fill { height:100%; border-radius:10px; transition:width .3s ease; }
     .bar-row > strong { width:24px; text-align:right; color:var(--cell); font-size:.78rem; }
-    .type-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--sfoot); font-size:.83rem; }
+    .type-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--sfoot); font-size:.83rem; }
     .type-row:last-child { border-bottom:0; }
     .type-dot { width:7px; height:7px; border-radius:50%; background:var(--snav-active); }
     .type-name { flex:1; color:var(--cell); }
@@ -444,10 +484,11 @@
 
     /* ---- Empty states ---- */
     .compact-empty { display:flex; min-height:100px; align-items:center; justify-content:center; text-align:center; color:var(--empty); font-size:.82rem; padding:18px; }
-    .empty-state { display:flex; min-height:150px; align-items:center; justify-content:center; flex-direction:column; gap:5px; color:var(--page-sub); }
-    .empty-state strong { color:var(--panel-strong); font-size:.88rem; margin-top:4px; }
+    .panel:has(.empty-state) { max-width:1040px; margin-inline:auto; }
+    .empty-state { display:grid; min-height:0; grid-template-columns:38px 1fr; grid-template-rows:auto auto; align-items:center; gap:2px 12px; padding:14px 16px; border:1px dashed var(--panel-border); border-radius:12px; background:var(--page); color:var(--page-sub); text-align:left; }
+    .empty-state strong { color:var(--panel-strong); font-size:.88rem; margin:0; }
     .empty-state span { color:var(--empty); font-size:.78rem; }
-    .empty-check { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--savatar) 14%, transparent); color:var(--savatar); }
+    .empty-check { grid-row:1 / span 2; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--savatar) 14%, transparent); color:var(--savatar); }
 
     /* ---- Dismissals ---- */
     .dismissal-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
@@ -485,7 +526,19 @@
 
     /* ---- Dialogs ---- */
     .dialog-backdrop { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:18px; background:var(--backdrop); backdrop-filter:blur(3px); }
+    .dialog-backdrop.light { --dialog:#fff; --dialog-border:#dbe3ee; --panel-strong:#192742; --page-sub:#62718a; --cell:#26354d; --backdrop:rgba(19,31,52,.46); --shadow:0 24px 70px rgba(17,34,59,.28); --savatar:#0d9488; --savatar-text:#fff; }
+    .dialog-backdrop.dark { --dialog:#20232d; --dialog-border:#383c4b; --panel-strong:#f1f3f9; --page-sub:#a1a7b8; --cell:#d1d5e1; --backdrop:rgba(8,9,13,.7); --shadow:0 24px 70px rgba(0,0,0,.55); --savatar:#a8e6d9; --savatar-text:#10211d; }
     .action-dialog { width:min(480px,100%); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:11px; background:var(--dialog); border-radius:16px; border:1px solid var(--dialog-border); box-shadow:var(--shadow); padding:22px; color:var(--cell); }
+    .profile-dialog { width:min(620px,100%); padding:26px; }
+    .profile-photo-editor { display:flex; align-items:center; gap:14px; padding:13px; border:1px solid var(--dialog-border); border-radius:14px; background:color-mix(in srgb,var(--dialog) 92%,var(--savatar)); }
+    .profile-photo-preview { display:grid; width:68px; height:68px; flex:none; place-items:center; overflow:hidden; border-radius:50%; background:var(--savatar); color:var(--savatar-text); font-size:1.2rem; font-weight:800; }
+    .profile-photo-preview img { width:100%; height:100%; object-fit:cover; }
+    .profile-photo-copy { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:4px; }
+    .profile-photo-copy strong { color:var(--panel-strong); font-size:.84rem; }
+    .profile-photo-copy span { color:var(--page-sub); font-size:.72rem; }
+    .photo-picker { position:relative; display:inline-flex; margin-top:3px; padding:6px 11px; overflow:hidden; border:1px solid var(--dialog-border); border-radius:8px; color:var(--panel-strong); background:var(--dialog); font-size:.73rem; font-weight:700; cursor:pointer; }
+    .photo-picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .profile-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .dialog-heading { display:flex; align-items:center; gap:11px; margin-bottom:4px; }
     .dialog-heading h2,.confirm-dialog h2 { margin:0; color:var(--panel-strong); font-size:1.05rem; }
     .dialog-heading p,.confirm-dialog p { margin:3px 0 0; color:var(--page-sub); font-size:.8rem; }
@@ -536,6 +589,8 @@
         .case-stats { grid-template-columns:1fr 1fr; }
         .inline-search { width:100%; }
         .inline-search .mud-input-control { min-width:0; flex:1; }
+        .profile-dialog { padding:18px 14px; }
+        .profile-fields { grid-template-columns:1fr; gap:0; }
     }
 </style>
 @code {
@@ -602,6 +657,14 @@
     private string _accountName = "SAO Office";
     private string _accountRole = "Administrator";
     private string _accountInitials = "SA";
+    private string? _accountPhoto;
+    private string? _profilePhotoPreview;
+    private string? _pendingProfilePhotoBase64;
+    private bool _showProfileDialog;
+    private bool _isSavingProfile;
+    private string? _profileError;
+    private SaoUserDetail? _profile;
+    private UpdateUserRequest _profileRequest = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -619,7 +682,68 @@
             "STUDENT" => "Student",
             _ => "Administrator"
         };
+        var ownProfile = await SaoService.GetMyProfileAsync();
+        if (ownProfile.Status == 200 && ownProfile.Data is not null)
+            _accountPhoto = ownProfile.Data.profile_photo;
         await LoadSummaryAsync();
+        await LoadNotificationBaselineAsync();
+        _notificationPolling = new CancellationTokenSource();
+        _ = PollNotificationsAsync(_notificationPolling.Token);
+    }
+
+    private readonly HashSet<int> _knownNotificationIds = new();
+    private CancellationTokenSource? _notificationPolling;
+
+    private async Task LoadNotificationBaselineAsync()
+    {
+        var result = await SaoService.GetNotificationsAsync();
+        if (result.Status == 200 && result.Data != null)
+            foreach (var notification in result.Data)
+                _knownNotificationIds.Add(notification.Id);
+    }
+
+    private async Task PollNotificationsAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                var result = await SaoService.GetNotificationsAsync();
+                if (result.Status != 200 || result.Data == null) continue;
+
+                foreach (var notification in result.Data)
+                {
+                    if (!_knownNotificationIds.Add(notification.Id)) continue;
+
+                    await InvokeAsync(async () =>
+                    {
+                        if (notification.Title?.Contains("violation", StringComparison.OrdinalIgnoreCase) == true)
+                        {
+                            // Keep both views current even when the SAO is looking
+                            // at another section when the guard submits a report.
+                            await LoadViolationsAsync();
+                            await LoadSummaryAsync();
+                        }
+                        else if (notification.Title?.Contains("appeal", StringComparison.OrdinalIgnoreCase) == true)
+                        {
+                            await LoadAppealsAsync();
+                        }
+                        Snackbar.Add($"{notification.Title}: {notification.Message}", Severity.Info);
+                        StateHasChanged();
+                    });
+                    await SaoService.MarkNotificationReadAsync(notification.Id);
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _notificationPolling?.Cancel();
+        _notificationPolling?.Dispose();
+        return ValueTask.CompletedTask;
     }
 
     private async Task SwitchTab(int idx)
@@ -971,6 +1095,94 @@
 
     private void Logout() => _showLogoutDialog = true;
 
+    private async Task OpenProfileSettings()
+    {
+        _profileError = null;
+        var result = await SaoService.GetMyProfileAsync();
+        if (result.Status != 200 || result.Data is null)
+        {
+            Snackbar.Add(result.Message ?? "Could not load your profile.", Severity.Error);
+            return;
+        }
+
+        _profile = result.Data;
+        _profilePhotoPreview = PhotoSource(_profile.profile_photo);
+        _pendingProfilePhotoBase64 = null;
+        _profileRequest = new UpdateUserRequest
+        {
+            FirstName = _profile.first_name,
+            LastName = _profile.last_name,
+            Email = _profile.email,
+            ContactNumber = _profile.contact_number,
+            Gender = _profile.gender,
+            Address = _profile.address
+        };
+        _showProfileDialog = true;
+    }
+
+    private void CloseProfileSettings() => _showProfileDialog = false;
+
+    private async Task OnProfilePhotoSelected(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        if (file.Size > 2 * 1024 * 1024)
+        {
+            _profileError = "Choose an image smaller than 2 MB.";
+            return;
+        }
+        if (file.ContentType is not ("image/jpeg" or "image/png"))
+        {
+            _profileError = "Choose a JPEG or PNG image.";
+            return;
+        }
+
+        await using var input = file.OpenReadStream(2 * 1024 * 1024);
+        using var output = new MemoryStream();
+        await input.CopyToAsync(output);
+        _pendingProfilePhotoBase64 = Convert.ToBase64String(output.ToArray());
+        _profilePhotoPreview = $"data:{file.ContentType};base64,{_pendingProfilePhotoBase64}";
+        _profileError = null;
+    }
+
+    private static string PhotoSource(string? base64Photo)
+    {
+        if (string.IsNullOrWhiteSpace(base64Photo)) return string.Empty;
+        if (base64Photo.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return base64Photo;
+        var mimeType = base64Photo.StartsWith("iVBOR", StringComparison.Ordinal) ? "image/png" : "image/jpeg";
+        return $"data:{mimeType};base64,{base64Photo}";
+    }
+
+    private async Task SaveProfileSettings()
+    {
+        if (_profile is null) return;
+        _isSavingProfile = true;
+        _profileError = null;
+        var result = await SaoService.UpdateMyProfileAsync(_profile.id, _profileRequest);
+        _isSavingProfile = false;
+        if (result.Status != 200)
+        {
+            _profileError = result.Message ?? "Profile could not be saved.";
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_pendingProfilePhotoBase64))
+        {
+            var photoResult = await SaoService.UpdateMyProfilePhotoAsync(_pendingProfilePhotoBase64);
+            if (photoResult.Status != 200)
+            {
+                _isSavingProfile = false;
+                _profileError = photoResult.Message ?? "Profile details were saved, but the photo could not be uploaded.";
+                return;
+            }
+            _accountPhoto = _pendingProfilePhotoBase64;
+            _profilePhotoPreview = PhotoSource(_accountPhoto);
+        }
+
+        _showProfileDialog = false;
+        _isSavingProfile = false;
+        Snackbar.Add("Profile settings saved.", Severity.Success);
+    }
+
     private void CloseLogoutDialog() => _showLogoutDialog = false;
 
     private async Task ConfirmLogout()
@@ -997,8 +1209,8 @@
 
     // ── Nav helpers ──────────────────────────────────────────────────────────
     private string Act(int i) => _activeTab == i ? "active" : "";
-    private bool _sidebarOpen = false;
-    private bool _isDarkMode = true;
+    private bool _sidebarOpen = true;
+    private bool _isDarkMode = false;
     private void ToggleSidebar() => _sidebarOpen = !_sidebarOpen;
 
     private void ToggleTheme()
@@ -1051,9 +1263,9 @@
 
     private string GetSeverityColor(string? s) => s?.ToLower() switch
     {
-        "critical" => "#ff0000",
-        "major"    => "#ff8000",
-        "moderate" => "#ffff00",
-        _          => "#00ff00"
+        "critical" => "#f2788a",
+        "major"    => "#f0b35a",
+        "moderate" => "#3bb4ec",
+        _          => "#a8e6d9"
     };
 }

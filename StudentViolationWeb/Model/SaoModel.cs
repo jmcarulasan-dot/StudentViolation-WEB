@@ -93,6 +93,7 @@ public class SaoUserDetail
     public string? year { get; set; }
     public string? address { get; set; }
     public string? contact_number { get; set; }
+    public string? profile_photo { get; set; }
 }
 
 // ─── Update User Request (PUT /api/sao/users/{id}) ───────────────────────────

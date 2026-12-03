@@ -25,6 +25,114 @@ public class SaoService
                 new AuthenticationHeaderValue("Bearer", token);
     }
 
+    public async Task<ApiListResponse<NotificationItem>> GetNotificationsAsync()
+    {
+        try
+        {
+            await AttachTokenAsync();
+            var result = await _http.GetFromJsonAsync<ApiListResponse<NotificationItem>>("api/notifications");
+            return result ?? new ApiListResponse<NotificationItem> { Status = 500, Message = "Empty response" };
+        }
+        catch (Exception ex)
+        {
+            return new ApiListResponse<NotificationItem> { Status = 500, Message = ex.Message };
+        }
+    }
+
+    // GET api/sao/me
+    public async Task<ApiResponse<SaoUserDetail>> GetMyProfileAsync()
+    {
+        try
+        {
+            await AttachTokenAsync();
+            using var response = await _http.GetAsync("api/sao/me");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<ApiResponse<SaoUserDetail>>()
+                    ?? new ApiResponse<SaoUserDetail> { Status = 500, Message = "Empty response" };
+
+            // Older API instances do not have /api/sao/me yet. Use the existing
+            // SAO account endpoints until that API instance is restarted.
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return await GetMyProfileFromAccountListAsync();
+
+            return new ApiResponse<SaoUserDetail>
+            {
+                Status = (int)response.StatusCode,
+                Message = await response.Content.ReadAsStringAsync()
+            };
+        }
+        catch (Exception ex)
+        {
+            return new ApiResponse<SaoUserDetail> { Status = 500, Message = ex.Message };
+        }
+    }
+
+    private async Task<ApiResponse<SaoUserDetail>> GetMyProfileFromAccountListAsync()
+    {
+        var username = await _localStorage.GetItemAsync<string>("authUsername");
+        if (string.IsNullOrWhiteSpace(username))
+            return new ApiResponse<SaoUserDetail> { Status = 401, Message = "Your signed-in username could not be found." };
+
+        var accounts = await GetAllUsersAsync();
+        var account = accounts.Data?.FirstOrDefault(user =>
+            string.Equals(user.username, username, StringComparison.OrdinalIgnoreCase));
+        if (accounts.Status != 200 || account is null)
+            return new ApiResponse<SaoUserDetail> { Status = accounts.Status == 200 ? 404 : accounts.Status, Message = "Your SAO account could not be found." };
+
+        var profile = await GetUserByIdAsync(account.id);
+        if (profile.Data is not null) profile.Data.profile_photo = account.profile_photo;
+        return profile;
+    }
+
+    // PUT api/sao/me
+    public async Task<ApiStatusResponse> UpdateMyProfileAsync(int userId, UpdateUserRequest request)
+    {
+        try
+        {
+            await AttachTokenAsync();
+            var response = await _http.PutAsJsonAsync("api/sao/me", request);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return await UpdateUserAsync(userId, request);
+
+            var result = await response.Content.ReadFromJsonAsync<ApiStatusResponse>();
+            return result ?? new ApiStatusResponse { Status = 500, Message = "Empty response" };
+        }
+        catch (Exception ex)
+        {
+            return new ApiStatusResponse { Status = 500, Message = ex.Message };
+        }
+    }
+
+    public async Task<ApiStatusResponse> UpdateMyProfilePhotoAsync(string base64Photo)
+    {
+        try
+        {
+            await AttachTokenAsync();
+            var response = await _http.PutAsJsonAsync("api/sao/me/photo", new { Base64Photo = base64Photo });
+            var result = await response.Content.ReadFromJsonAsync<ApiStatusResponse>();
+            if (!response.IsSuccessStatusCode)
+                return result ?? new ApiStatusResponse { Status = (int)response.StatusCode, Message = "Profile photo upload failed. Restart the SVS API and try again." };
+            return result ?? new ApiStatusResponse { Status = 500, Message = "Empty response" };
+        }
+        catch (Exception ex)
+        {
+            return new ApiStatusResponse { Status = 500, Message = ex.Message };
+        }
+    }
+
+    public async Task MarkNotificationReadAsync(int id)
+    {
+        try
+        {
+            await AttachTokenAsync();
+            await _http.PutAsync($"api/notifications/{id}/read", null);
+        }
+        catch
+        {
+            // Keep the on-screen alert useful even if marking the notification read fails.
+        }
+    }
+
     // GET /api/sao/violations
     public async Task<ApiListResponse<SaoViolationItem>> GetAllViolationsAsync()
     {

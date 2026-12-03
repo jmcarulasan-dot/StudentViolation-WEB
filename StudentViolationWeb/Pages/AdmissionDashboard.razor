@@ -15,7 +15,7 @@
 <div class="admissions-app">
     <aside class="admissions-sidebar">
         <div class="brand-lockup">
-            <div class="brand-symbol">S</div>
+            <div class="brand-symbol"><img src="/Image/aclc_logo.png" alt="ACLC College of Mandaue" /></div>
             <div><strong>SVS</strong><span>STUDENT VIOLATION SYSTEM</span></div>
         </div>
         <div class="workspace-label">SAO STUDENT SERVICES</div>
@@ -263,10 +263,11 @@
 </div>
 
 <style>
-    .admissions-app { --navy:#17243b; --ink:#17243b; --muted:#758197; --line:#e7ebf1; --canvas:#f4f6f9; --blue:#3659cf; display:flex; min-height:100vh; background:var(--canvas); color:var(--ink); }
-    .admissions-sidebar { position:fixed; inset:0 auto 0 0; z-index:20; width:238px; display:flex; flex-direction:column; padding:20px 14px 14px; background:var(--navy); color:#fff; }
+    .admissions-app { --navy:#17243b; --ink:#17243b; --muted:#758197; --line:#e7ebf1; --canvas:#f4f6f9; --blue:#0d9488; --mud-palette-primary:#0d9488; --mud-palette-primary-rgb:13,148,136; --mud-palette-primary-text:#fff; display:flex; min-height:100vh; background:var(--canvas); color:var(--ink); }
+    .admissions-sidebar { position:fixed; inset:0 auto 0 0; z-index:20; width:238px; display:flex; flex-direction:column; padding:20px 14px 14px; background:linear-gradient(180deg,rgba(23,36,59,.94),rgba(23,36,59,.88)),url('/Image/aclc-campus-splash.jpg') 64% center/cover no-repeat; color:#fff; }
     .brand-lockup { display:flex; align-items:center; gap:11px; padding:4px 9px 24px; }
-    .brand-symbol { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:#fff; color:var(--blue); font-weight:900; font-size:1.2rem; }
+    .brand-symbol { width:44px; height:48px; flex:none; display:grid; place-items:center; border-radius:0; background:transparent; }
+    .brand-symbol img { display:block; width:100%; height:100%; object-fit:contain; }
     .brand-lockup div:last-child { display:flex; flex-direction:column; gap:2px; }
     .brand-lockup strong { font-size:1.1rem; letter-spacing:.06em; }
     .brand-lockup span { color:#aebbd0; font-size:.56rem; letter-spacing:.11em; }
@@ -305,7 +306,7 @@
     .page-alert { margin-bottom:16px; }
     .metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:17px; }
     .metric-card { display:flex; align-items:center; gap:12px; min-height:91px; padding:15px; border:1px solid var(--line); border-radius:12px; background:#fff; }
-    .metric-icon { width:40px; height:40px; display:grid; place-items:center; flex:none; border-radius:10px; color:#704cb5; background:#f1ecfb; }
+    .metric-icon { width:40px; height:40px; display:grid; place-items:center; flex:none; border-radius:10px; color:#0d8077; background:#e5f5f2; }
     .metric-icon.blue { color:#3b60c8; background:#edf1fc; }
     .metric-icon.green { color:#25815b; background:#eaf5ef; }
     .metric-card > div:nth-child(2) { display:flex; flex:1; flex-direction:column; gap:2px; }
@@ -334,7 +335,7 @@
     .task-link > .mud-icon-root { color:#9aa4b3; font-size:18px; }
     .task-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:9px; }
     .task-icon .mud-icon-root { font-size:18px; }
-    .task-icon.purple { color:#704cb5; background:#f1ecfb; }
+    .task-icon.purple { color:#0d8077; background:#e5f5f2; }
     .task-icon.blue { color:#3b60c8; background:#edf1fc; }
     .task-icon.green { color:#25815b; background:#eaf5ef; }
     .queue-count { padding:5px 9px; border:1px solid #f0dcae; border-radius:20px; color:#927121; background:#fff9e9; font-size:.68rem; white-space:nowrap; }
@@ -354,7 +355,7 @@
     .loading-line { padding:8px 0; }
     .enrollment-grid { display:grid; grid-template-columns:minmax(280px,.76fr) minmax(0,1.65fr); gap:15px; align-items:start; }
     .enrollment-form .panel-heading { align-items:flex-start; }
-    .form-badge { width:34px; height:34px; display:grid; place-items:center; border-radius:9px; color:#704cb5; background:#f1ecfb; }
+    .form-badge { width:34px; height:34px; display:grid; place-items:center; border-radius:9px; color:#0d8077; background:#e5f5f2; }
     .form-fields { display:flex; flex-direction:column; gap:8px; }
     .form-pair { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
     .course-pair { grid-template-columns:minmax(0,1.5fr) minmax(90px,.7fr); }
