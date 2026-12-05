@@ -5,23 +5,37 @@
 @inject HttpClient Http
 @inject ISnackbar Snackbar
 
-<div style="display:flex; height:100vh; width:100%; font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(135deg,#f4f8fc  0%, #eaf2f8 100%); color:#1a2233;">
+<PageTitle>Sign in | SVS</PageTitle>
 
-    @* ── Left: brand + form ── *@
-<div style="flex: 0 0 40%; min-width: 380px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 32px; overflow-y:auto;">        <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:28px;">
-            <img src="Image/aclc_logo.png" alt="ACLC Logo" style="width:70px; height:84px; border-radius:22px; margin-bottom:18px;" />
-            <MudText Typo="Typo.h3" Style="color:#1a2233; font-weight:700; letter-spacing:0.2px; margin:0 0 8px;">Student Violation System</MudText>
-            <MudText Typo="Typo.body2" Style="color:#8e93a3; margin:0;">ACLC College of Mandaue</MudText>
+<div style="min-height:100vh; width:100%; display:flex; align-items:center; justify-content:center; padding:32px 16px; overflow-y:auto; overflow-x:hidden;
+    background-image:linear-gradient(135deg, rgba(10,25,65,0.78) 0%, rgba(10,25,65,0.55) 100%), url('image/admin_pic.png');
+    background-size:cover; background-position:center; background-repeat:no-repeat;">
+
+    <div style="@($"display:flex; flex-direction:column; align-items:center; width:100%; max-width:460px; transition:opacity 0.6s ease, transform 0.6s ease; opacity:{(shown ? "1" : "0")}; transform:translateX({(shown ? "0" : "80px")});")">
+
+        @* ── Brand ── *@
+        <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:24px;">
+            <img src="Image/aclc_logo.png" alt="ACLC Logo" style="width:70px; height:84px; margin-bottom:16px;" />
+            <MudText Typo="Typo.h3" Style="color:#FFFFFF; font-weight:800; letter-spacing:-0.02em; margin:0 0 6px;">Student Violation System</MudText>
+            <MudText Typo="Typo.overline" Style="color:#9FE8CF; letter-spacing:0.18em; font-weight:700;">ACLC College of Mandaue</MudText>
         </div>
 
-        <MudPaper Elevation="8" Style="width:100%; max-width:440px; background:#ffffff; border:1px solid rgba(15,23,42,0.08); border-radius:20px; padding:36px 32px; box-shadow:0 20px 60px rgba(15,23,42,0.08);">
-            <MudText Typo="Typo.h4" Style="color:#1a2233    ; font-weight:700; margin:0 0 4px;">Welcome back</MudText>
-            <MudText Typo="Typo.body2" Style="color:#5f6b7c; margin:0 0 26px;">Sign in to your account to continue</MudText>
+        @* ── Glass card ── *@
+        <MudPaper Elevation="0"
+                  Style="width:100%; background:rgba(255,255,255,0.10); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,0.45); border-radius:16px; padding:36px 32px;
+            box-shadow:0 20px 60px rgba(0,0,0,0.25);
+            --mud-palette-text-primary:#FFFFFF; --mud-palette-text-secondary:rgba(255,255,255,0.75);
+            --mud-palette-lines-inputs:rgba(255,255,255,0.55); --mud-palette-action-default:rgba(255,255,255,0.85);
+            --mud-palette-primary:#9FE8CF;">
+
+            <MudText Typo="Typo.h4" Style="color:#FFFFFF; font-weight:800; margin:0 0 4px;">Welcome back</MudText>
+            <MudText Typo="Typo.body2" Style="color:rgba(255,255,255,0.8); margin:0 0 26px;">Sign in to your account to continue</MudText>
 
             <MudForm @ref="form" @bind-IsValid="isValid">
 
                 <div style="margin-bottom:16px;">
-                    <MudText Style="display:block; font-size:0.85rem; font-weight:600; color:#1a2233; margin-bottom:6px;">Username</MudText>
+                    <MudText Style="display:block; font-size:0.85rem; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Username</MudText>
                     <MudTextField T="string"
                                   @bind-Value="username"
                                   Required="true"
@@ -32,11 +46,11 @@
                                   Adornment="Adornment.Start"
                                   AdornmentIcon="@Icons.Material.Outlined.Person"
                                   FullWidth="true"
-                                  Style="color:#1a2233; --mud-palette-primary:#0f9688;" />
+                                  Style="color:#FFFFFF;" />
                 </div>
 
                 <div style="margin-bottom:16px;">
-                    <MudText Style="display:block; font-size:0.85rem; font-weight:600; color:#1a2233; margin-bottom:6px;">Password</MudText>
+                    <MudText Style="display:block; font-size:0.85rem; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Password</MudText>
                     <MudTextField T="string"
                                   @bind-Value="password"
                                   Required="true"
@@ -49,13 +63,13 @@
                                   AdornmentIcon="@pwdIcon"
                                   OnAdornmentClick="TogglePassword"
                                   FullWidth="true"
-                                  Style="color:#1a2233; --mud-palette-primary:#0f9688;" />
+                                  Style="color:#FFFFFF;" />
                 </div>
 
                 @if (showRecoveryCodes)
                 {
                     <MudAlert Severity="Severity.Success"
-                              Style="background:rgba(15,150,136,0.08); color:#1a2233; border:1px solid rgba(15,150,136,0.3); border-radius:12px; margin-bottom:16px;">
+                              Style="background:rgba(159,232,207,0.15); color:#FFFFFF; border:1px solid rgba(159,232,207,0.5); border-radius:12px; margin-bottom:16px;">
                         Save these recovery codes now. Each can be used once.
                         <MudText Typo="Typo.body2">@string.Join("    ", loginFlow?.RecoveryCodes ?? new List<string>())</MudText>
                     </MudAlert>
@@ -65,10 +79,10 @@
                     @if (loginFlow.RequiresAuthenticatorSetup && !string.IsNullOrWhiteSpace(loginFlow.QrCodeDataUri))
                     {
                         <MudAlert Severity="Severity.Info"
-                                  Style="background:rgba(15,150,136,0.08); color:#1a2233; border:1px solid rgba(15,150,136,0.3); border-radius:12px; margin-bottom:16px;">
+                                  Style="background:rgba(255,255,255,0.12); color:#FFFFFF; border:1px solid rgba(255,255,255,0.4); border-radius:12px; margin-bottom:16px;">
                             Scan this code with your authenticator app.
                             <img src="@loginFlow.QrCodeDataUri" alt="Authenticator setup QR code"
-                                 style="display:block;width:190px;height:190px;margin:12px auto;background:white;padding:8px;border:1px solid rgba(15,23,42,0.08);" />
+                                 style="display:block;width:190px;height:190px;margin:12px auto;background:white;padding:8px;border-radius:8px;" />
                             @if (!string.IsNullOrWhiteSpace(loginFlow.ManualEntryKey))
                             {
                                 <div style="margin-top:8px;">Manual setup key: <b>@loginFlow.ManualEntryKey</b></div>
@@ -76,7 +90,7 @@
                         </MudAlert>
                     }
                     <div style="margin-bottom:16px;">
-                        <MudText Style="display:block; font-size:0.85rem; font-weight:600; color:#1a2233; margin-bottom:6px;">Authenticator or recovery code</MudText>
+                        <MudText Style="display:block; font-size:0.85rem; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Authenticator or recovery code</MudText>
                         <MudTextField T="string"
                                       @bind-Value="authCode"
                                       Placeholder="Enter your code"
@@ -84,7 +98,7 @@
                                       Variant="Variant.Outlined"
                                       Margin="Margin.Dense"
                                       FullWidth="true"
-                                      Style="color:#1a2233; --mud-palette-primary:#0f9688;" />
+                                      Style="color:#FFFFFF;" />
                     </div>
                 }
 
@@ -93,9 +107,9 @@
                                  Label="Remember me"
                                  @bind-Checked="rememberMe"
                                  Color="Color.Primary"
-                                 Style="color:#1a2233; margin-left:-8px; --mud-palette-primary:#0f9688;" />
+                                 Style="color:#FFFFFF; margin-left:-8px;" />
                     <MudLink Href="#"
-                             Style="color:#0f9688; font-weight:600; font-size:0.88rem; cursor:pointer;">Forgot password?</MudLink>
+                             Style="color:#9FE8CF; font-weight:700; font-size:0.88rem; cursor:pointer;">Forgot password?</MudLink>
                 </div>
 
                 @if (isLoading)
@@ -104,8 +118,8 @@
                                FullWidth="true"
                                Size="Size.Large"
                                Disabled="true"
-                               Style="background:#0f9688; color:#ffffff; opacity:0.7; font-weight:700; font-size:0.98rem; border-radius:10px; padding:13px 16px; text-transform:none;">
-                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Style="margin-right:8px; color:#ffffff;" />
+                               Style="background:rgba(255,255,255,0.35); color:#FFFFFF; font-weight:700; font-size:0.98rem; border-radius:10px; padding:13px 16px;">
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Style="margin-right:8px; color:#FFFFFF;" />
                         Signing In...
                     </MudButton>
                 }
@@ -116,68 +130,19 @@
                                Size="Size.Large"
                                Disabled="!isValid"
                                OnClick="HandleContinue"
-                               Style="@($"background:{(isValid ? "linear-gradient(90deg,#0f9688,#13b3a2)" : "#b9ddd8")}; color:#ffffff; font-weight:700; font-size:0.98rem; border-radius:10px; padding:13px 16px; text-transform:none; box-shadow:0 8px 24px rgba(15,150,136,0.25);")">
+                               Style="@($"background:{(isValid ? "#FFFFFF" : "rgba(255,255,255,0.22)")}; color:{(isValid ? "#0B2A6B" : "rgba(255,255,255,0.6)")}; font-weight:700; font-size:0.98rem; border-radius:10px; padding:13px 16px;")">
                         @(showRecoveryCodes ? "Continue" : loginFlow?.ChallengeId is not null ? "Verify code" : "Sign In")
                     </MudButton>
                 }
 
             </MudForm>
 
-            <p style="text-align:center; font-size:0.9rem; color:#5f6b7c; margin:24px 0 0; padding-top:20px; border-top:1px solid rgba(15,23,42,0.08);">
+            <p style="text-align:center; font-size:0.9rem; color:rgba(255,255,255,0.85); margin:24px 0 0; padding-top:20px; border-top:1px solid rgba(255,255,255,0.25);">
                 Don't have an account?
                 <MudLink Href="/register"
-                         Style="color:#0f9688; font-weight:700; margin-left:4px; text-decoration:none;">Create account</MudLink>
+                         Style="color:#9FE8CF; font-weight:700; margin-left:4px; text-decoration:none;">Create account</MudLink>
             </p>
         </MudPaper>
-    </div>
-
-    @* ── Right: hero panel ── *@
-    <div style="flex:1; position:relative; display:flex; flex-direction:column; justify-content:center; padding:56px; overflow:hidden;
-                background-image:linear-gradient(135deg, rgba(100, 220, 210, 0.80), rgba(50, 180, 180, 0.72)), url('image/backgrounf2.png');
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;
-                border-left:0.5px solid rgba(15,23,42,0.08);">
-
-        <div style="position:absolute; top:48px; left:56px; display:inline-flex; align-items:center; gap:8px;
-                    padding:8px 16px; border-radius:999px; font-size:0.85rem; color:#1a2233;
-                    background:rgba(255,255,255,0.9); border:1px solid rgba(255,255,255,0.6); backdrop-filter:blur(8px);">
-            <MudIcon Icon="@Icons.Material.Filled.Bolt" Style="color:#0f9688; font-size:1.1rem;" />
-            <span>Student Affairs Office</span>
-        </div>
-
-        <MudText Typo="Typo.h3"
-                 Style="color:#ffffff; font-weight:700; line-height:1.12; margin:0 0 18px;">
-            Keep student records
-            <span style="color:#d7fff7; display:block;">clear and fair.</span>
-        </MudText>
-        <MudText Typo="Typo.body1"
-                 Style="color:rgba(255,255,255,0.9); line-height:1.6; margin:0 0 32px; max-width:460px;">
-            Review violations, appeals, and student cases in one place at ACLC College of Mandaue.
-        </MudText>
-
-        <div style="display:flex; align-items:center; gap:16px; max-width:440px; padding:16px 18px; margin-bottom:14px;
-                    border-radius:14px; background:rgba(255,255,255,0.92); border:1px solid rgba(255,255,255,0.6); box-shadow:0 10px 30px rgba(0,0,0,0.12);">
-            <div style="width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
-                        background:rgba(15,150,136,0.12); color:#0f9688; flex-shrink:0;">
-                <MudIcon Icon="@Icons.Material.Filled.WarningAmber" />
-            </div>
-            <div>
-                <b style="color:#1a2233;">Violation records</b>
-                <div style="color:#5f6b7c; font-size:0.85rem;">Log and review every case</div>
-            </div>
-        </div>
-        <div style="display:flex; align-items:center; gap:16px; max-width:440px; padding:16px 18px; margin-bottom:14px;
-                    border-radius:14px; background:rgba(255,255,255,0.92); border:1px solid rgba(255,255,255,0.6); box-shadow:0 10px 30px rgba(0,0,0,0.12);">
-            <div style="width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
-                        background:rgba(15,150,136,0.12); color:#0f9688; flex-shrink:0;">
-                <MudIcon Icon="@Icons.Material.Filled.Shield" />
-            </div>
-            <div>
-                <b style="color:#1a2233;">Secure access</b>
-                <div style="color:#5f6b7c; font-size:0.85rem;">Sign-in protected by an authenticator code</div>
-            </div>
-        </div>
     </div>
 </div>
 
@@ -187,6 +152,7 @@
     bool isLoading;
     bool rememberMe;
     bool showRecoveryCodes;
+    bool shown;
     public string username = "";
     public string password = "";
     string authCode = "";
@@ -194,6 +160,16 @@
 
     InputType pwdType = InputType.Password;
     string pwdIcon = Icons.Material.Filled.VisibilityOff;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Task.Delay(20);
+            shown = true;
+            StateHasChanged();
+        }
+    }
 
     void TogglePassword()
     {

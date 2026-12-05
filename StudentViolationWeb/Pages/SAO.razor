@@ -276,7 +276,17 @@
 }
 @if (_showLogoutDialog)
 {
-    <div class="dialog-backdrop"><section class="action-dialog confirm-dialog"><div class="dialog-icon blue"><MudIcon Icon="@Icons.Material.Filled.Logout" /></div><h2>Sign out?</h2><p>Are you sure you want to sign out of the SAO workspace?</p><div class="dialog-actions"><MudButton Variant="Variant.Text" OnClick="CloseLogoutDialog">Stay</MudButton><MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmLogout">Sign out</MudButton></div></section></div>
+    <div class="dialog-backdrop @(_isDarkMode ? "dark" : "light")">
+        <section class="action-dialog confirm-dialog logout-solid-card">
+            <div class="dialog-icon blue"><MudIcon Icon="@Icons.Material.Filled.Logout" /></div>
+            <h2>Sign out?</h2>
+            <p>Are you sure you want to sign out of the SAO workspace?</p>
+            <div class="dialog-actions">
+                <MudButton Variant="Variant.Outlined" OnClick="CloseLogoutDialog">Stay</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ConfirmLogout">Sign out</MudButton>
+            </div>
+        </section>
+    </div>
 }
 @if (_showProfileDialog)
 {
@@ -546,6 +556,11 @@
     .confirm-dialog { text-align:center; align-items:center; max-width:380px; }
     .confirm-dialog .dialog-icon { width:45px; height:45px; }
     .dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:7px; }
+
+    /* ---- Sign out card ---- */
+    .logout-solid-card { padding:30px 28px 24px; box-shadow:0 20px 60px rgba(0,0,0,.35); border:1px solid var(--dialog-border); }
+    .logout-solid-card .dialog-actions { width:100%; justify-content:center; margin-top:10px; }
+    .logout-solid-card .dialog-actions .mud-button-root { min-width:110px; }
 
     /* ---- Responsive ---- */
     @@media (max-width:1100px) {
